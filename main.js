@@ -1,6 +1,10 @@
 const form = document.querySelector("form");
 const email = document.getElementById("email");
 const error = document.getElementById("email-error");
+const signupForm = document.getElementById("signup-form");
+const successMessage = document.getElementById("success-message");
+const userEmailSpan = document.getElementById("user-email");
+const dismissBtn = document.getElementById("dismiss-btn");
 
 // Regular expression for email validation as per HTML specification
 const emailRegExp = /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-z\d-]+(?:\.[a-z\d-]+)*$/i;
@@ -37,13 +41,54 @@ const updateError = (isValidInput) => {
     error.setAttribute("class", "active");
   }
 };
+// Show success message with animation
+const showSuccessMessage = (userEmail) => {
+  // Update the email in success message
+  userEmailSpan.textContent = userEmail;
 
-// Initialize email validity on page load
-const initializeValidation = () => {
-  const emailInput = isValidEmail();
-  emailInput.style.color = "#FF5C00";
-  setEmailClass(emailInput);
+  // Hide signup form with fade out
+  signupForm.classList.add("fade-out");
+
+  setTimeout(() => {
+    signupForm.classList.add("hidden");
+    signupForm.classList.remove("fade-out");
+
+    // Show success message with fade in
+    successMessage.classList.remove("hidden");
+    successMessage.classList.add("fade-in");
+
+    setTimeout(() => {
+      successMessage.classList.remove("fade-in");
+    }, 500);
+  }, 500);
 };
+const showSignupForm = () => {
+  successMessage.classList.add("fade-out");
+  setTimeout(() => {
+    successMessage.classList.add("hidden");
+    successMessage.classList.remove("fade-out");
+
+    // show sign up form with fade in
+    signupForm.classList.remove("hidden");
+    signupForm.classList.add("fade-in");
+
+    // reset form
+    form.reset();
+    email.className = "p-3 rounded-3 border-1";
+    error.textContent = "";
+    error.removeAttribute("class");
+
+    setTimeout(() => {
+      signupForm.classList.remove("fade-in");
+    }, 500);
+  }, 500);
+};
+// Initialize email validity on page load
+// const initializeValidation = () => {
+//   const emailInput = isValidEmail();
+//   emailInput.style.color = "#FF5C00";
+//   setEmailClass(emailInput);
+// };
 
 // Handle input event to update email validity
 const handleInput = () => {
@@ -59,8 +104,16 @@ const handleSubmit = (event) => {
   const emailInput = isValidEmail();
   setEmailClass(emailInput);
   updateError(emailInput);
+  if (emailInput) {
+    showSuccessMessage(email.value);
+  }
 };
 
-window.addEventListener("load", initializeValidation);
+const handleDismiss = (event) => {
+  event.preventDefault();
+  showSignupForm();
+};
+// window.addEventListener("load", initializeValidation);
 email.addEventListener("input", handleInput);
 form.addEventListener("submit", handleSubmit);
+dismissBtn.addEventListener("click", handleDismiss);
